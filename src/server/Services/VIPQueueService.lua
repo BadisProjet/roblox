@@ -8,6 +8,8 @@ local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 
 local RunService = game:GetService("RunService")
+
+local Constants = require(game.ReplicatedStorage.Shared.Constants)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -82,7 +84,13 @@ end
 
 function VIPQueueService:GetWaitDuration(player: Player): number
 	if player:GetAttribute("HasVIPSkipQueue") then
+		if RunService:IsStudio() then
+			return Constants.STUDIO_QUEUE_WAIT_SECONDS
+		end
 		return Constants.VIP_QUEUE_WAIT_SECONDS
+	end
+	if RunService:IsStudio() then
+		return Constants.STUDIO_QUEUE_WAIT_SECONDS
 	end
 	return Constants.QUEUE_WAIT_SECONDS
 end
