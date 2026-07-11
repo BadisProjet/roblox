@@ -29,8 +29,106 @@ function MapBuilder:Build()
 	self:BuildSlide(map)
 	self:BuildCheckpoints(map)
 	self:BuildKillZones(map)
+	self:BuildSocialHub(map)
+	self:StartAmbientParticles(map)
 
 	return map
+end
+
+function MapBuilder:StartAmbientParticles(map: Folder)
+	local anchor = self:CreatePart({
+		Name = "ParticleAnchor",
+		Size = Vector3.new(1, 1, 1),
+		CFrame = CFrame.new(0, 100, -300),
+		Transparency = 1,
+		CanCollide = false,
+		Parent = map,
+	})
+
+	local particles = Instance.new("ParticleEmitter")
+	particles.Color = ColorSequence.new(Color3.fromRGB(100, 200, 255))
+	particles.Size = NumberSequence.new(0.3, 0)
+	particles.Lifetime = NumberRange.new(2, 4)
+	particles.Rate = 15
+	particles.Speed = NumberRange.new(2, 5)
+	particles.SpreadAngle = Vector2.new(180, 180)
+	particles.Parent = anchor
+end
+
+function MapBuilder:BuildSocialHub(map: Folder)
+	local hub = Instance.new("Folder")
+	hub.Name = "SocialHub"
+	hub.Parent = map
+
+	local shameBoard = self:CreatePart({
+		Name = "WallOfShame",
+		Size = Vector3.new(14, 10, 1),
+		CFrame = CFrame.new(-18, 6, 15),
+		Color = Color3.fromRGB(40, 20, 20),
+		Material = Enum.Material.Slate,
+		Parent = hub,
+	})
+
+	local shameGui = Instance.new("SurfaceGui")
+	shameGui.Face = Enum.NormalId.Front
+	shameGui.Parent = shameBoard
+
+	local shameTitle = Instance.new("TextLabel")
+	shameTitle.Size = UDim2.new(1, 0, 0, 40)
+	shameTitle.BackgroundTransparency = 1
+	shameTitle.Text = "MUR DE LA HONTE"
+	shameTitle.TextColor3 = Color3.fromRGB(255, 80, 80)
+	shameTitle.Font = Enum.Font.GothamBold
+	shameTitle.TextScaled = true
+	shameTitle.Parent = shameGui
+
+	local shameList = Instance.new("TextLabel")
+	shameList.Name = "ShameList"
+	shameList.Size = UDim2.new(1, -10, 1, -50)
+	shameList.Position = UDim2.new(0, 5, 0, 45)
+	shameList.BackgroundTransparency = 1
+	shameList.Text = "Personne n'est tombé... encore."
+	shameList.TextColor3 = Color3.new(1, 1, 1)
+	shameList.Font = Enum.Font.Gotham
+	shameList.TextSize = 14
+	shameList.TextYAlignment = Enum.TextYAlignment.Top
+	shameList.TextWrapped = true
+	shameList.Parent = shameGui
+
+	local legendBoard = self:CreatePart({
+		Name = "WallOfLegends",
+		Size = Vector3.new(14, 10, 1),
+		CFrame = CFrame.new(18, 6, 15),
+		Color = Color3.fromRGB(30, 30, 20),
+		Material = Enum.Material.Marble,
+		Parent = hub,
+	})
+
+	local legendGui = Instance.new("SurfaceGui")
+	legendGui.Face = Enum.NormalId.Front
+	legendGui.Parent = legendBoard
+
+	local legendTitle = Instance.new("TextLabel")
+	legendTitle.Size = UDim2.new(1, 0, 0, 40)
+	legendTitle.BackgroundTransparency = 1
+	legendTitle.Text = "MUR DES LÉGENDES"
+	legendTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+	legendTitle.Font = Enum.Font.GothamBold
+	legendTitle.TextScaled = true
+	legendTitle.Parent = legendGui
+
+	local legendList = Instance.new("TextLabel")
+	legendList.Name = "LegendList"
+	legendList.Size = UDim2.new(1, -10, 1, -50)
+	legendList.Position = UDim2.new(0, 5, 0, 45)
+	legendList.BackgroundTransparency = 1
+	legendList.Text = "Sois le premier!"
+	legendList.TextColor3 = Color3.new(1, 1, 1)
+	legendList.Font = Enum.Font.Gotham
+	legendList.TextSize = 14
+	legendList.TextYAlignment = Enum.TextYAlignment.Top
+	legendList.TextWrapped = true
+	legendList.Parent = legendGui
 end
 
 function MapBuilder:SetupLighting()
@@ -40,10 +138,24 @@ function MapBuilder:SetupLighting()
 	Lighting.OutdoorAmbient = Color3.fromRGB(100, 100, 120)
 
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-	bloom.Intensity = 0.5
-	bloom.Size = 24
-	bloom.Threshold = 0.8
+	bloom.Intensity = 0.8
+	bloom.Size = 30
+	bloom.Threshold = 0.6
 	bloom.Parent = Lighting
+
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosphere.Density = 0.35
+	atmosphere.Offset = 0.2
+	atmosphere.Color = Color3.fromRGB(180, 150, 255)
+	atmosphere.Decay = Color3.fromRGB(120, 100, 200)
+	atmosphere.Glare = 0.4
+	atmosphere.Haze = 1.2
+	atmosphere.Parent = Lighting
+
+	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
+	cc.Saturation = 0.15
+	cc.Contrast = 0.1
+	cc.Parent = Lighting
 end
 
 function MapBuilder:CreatePart(props: {
@@ -130,6 +242,11 @@ function MapBuilder:BuildAscension(map: Folder)
 			Parent = stage,
 		})
 		platform.CustomPhysicalProperties = PhysicalProperties.new(0.7, Constants.ASCENSION_FRICTION, 0.2, 1, 1)
+
+		if i == 5 or i == 8 then
+			platform:SetAttribute("IsWobble", true)
+			CollectionService:AddTag(platform, Constants.TAG_WOBBLE_PLATFORM)
+		end
 
 		if i % 3 == 0 then
 			local rail = self:CreatePart({
@@ -355,7 +472,25 @@ function MapBuilder:BuildSlide(map: Folder)
 			Parent = stage,
 		})
 		part.CustomPhysicalProperties = PhysicalProperties.new(0.3, 0.1, 0, 1, 1)
+
+		local pe = Instance.new("ParticleEmitter")
+		pe.Color = ColorSequence.new(part.Color)
+		pe.Size = NumberSequence.new(0.5, 0)
+		pe.Lifetime = NumberRange.new(0.3, 0.6)
+		pe.Rate = 30
+		pe.Speed = NumberRange.new(5, 10)
+		pe.Parent = part
 	end
+
+	local launchPad = self:CreatePart({
+		Name = "SlideLaunch",
+		Size = Vector3.new(8, 1, 8),
+		CFrame = CFrame.new(0, 184, -632),
+		Color = Color3.fromRGB(255, 255, 255),
+		Material = Enum.Material.Neon,
+		Parent = stage,
+	})
+	launchPad.CustomPhysicalProperties = PhysicalProperties.new(0.2, 0, 0, 1, 1)
 
 	local rewardZone = self:CreatePart({
 		Name = "SlideRewardZone",

@@ -34,6 +34,16 @@ Constants.SKIP_BASE_PRICE_DISPLAY = 49
 Constants.SKIP_PRICE_INCREMENT = 10
 Constants.SKIP_PRICE_MAX_BONUS = 30
 
+-- Social stress
+Constants.WALL_OF_SHAME_SIZE = 10
+Constants.RAGE_STREAK_THRESHOLD = 5
+Constants.RAGE_PACK_DISCOUNT = 20
+Constants.RAGE_PACK_DURATION = 15
+Constants.LUCK_BOOST_DURATION = 60
+Constants.FOG_DURATION = 15
+Constants.EGO_SHIELD_DURATION = 30
+Constants.WOBBLE_AMPLITUDE = 0.08
+
 -- Physics
 Constants.ASCENSION_FRICTION = 0.15
 Constants.NORMAL_FRICTION = 0.3
@@ -64,6 +74,7 @@ Constants.TAG_OIL_SURFACE = "OilSurface"
 Constants.TAG_MOVING_PLATFORM = "MovingPlatform"
 Constants.TAG_VIP_GATE = "VIPGate"
 Constants.TAG_SLIDE_TRIGGER = "SlideTrigger"
+Constants.TAG_WOBBLE_PLATFORM = "WobblePlatform"
 
 -- DataStore
 Constants.DATASTORE_NAME = "SplashAndDash_PlayerData_v1"

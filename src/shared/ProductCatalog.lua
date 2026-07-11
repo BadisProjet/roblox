@@ -1,101 +1,129 @@
 --!strict
 --[[
 	Splash & Dash — Catalogue produits (remplacer les IDs par ceux du Creator Dashboard)
-	https://create.roblox.com/dashboard/creations
+	https://create.roblox.com/dashboard/creations → Monetization → Dev Products / Passes
 ]]
 
 local ProductCatalog = {}
 
--- Developer Products (achats répétables)
+-- Developer Products — prix calibrés pour achats impulsifs (9–99 R$)
 ProductCatalog.DevProducts = {
 	HelicopterSkip = {
-		Id = 0, -- Remplacer: Billet Hélicoptère
+		Id = 0,
 		Name = "Billet Hélicoptère",
 		Description = "Skip instantané de l'étape en cours",
 		PriceRobux = 49,
 	},
 	OilBucket = {
-		Id = 0, -- Remplacer: Seau d'Huile
+		Id = 0,
 		Name = "Seau d'Huile",
-		Description = "Rend le sol glissant pendant 10 secondes",
+		Description = "Sol glissant 10s autour de toi",
 		PriceRobux = 15,
 	},
 	Taser = {
-		Id = 0, -- Remplacer: Taser Ciblé
+		Id = 0,
 		Name = "Taser Ciblé",
-		Description = "Paralyse un joueur pendant 3 secondes",
+		Description = "Paralyse un joueur 3 secondes",
 		PriceRobux = 25,
 	},
 	MeteorShower = {
-		Id = 0, -- Remplacer: Pluie de Météorites
+		Id = 0,
 		Name = "Pluie de Météorites",
-		Description = "Chaos sur tout le serveur pendant 20 secondes",
+		Description = "Chaos serveur 20 secondes",
 		PriceRobux = 35,
 	},
+	FogOfWar = {
+		Id = 0,
+		Name = "Brouillard de Guerre",
+		Description = "Aveugle une zone 15 secondes",
+		PriceRobux = 19,
+	},
+	TeleportToFriend = {
+		Id = 0,
+		Name = "Téléporteur Ami",
+		Description = "TP sur un joueur ciblé (T)",
+		PriceRobux = 29,
+	},
+	EgoShield = {
+		Id = 0,
+		Name = "Bouclier Égo",
+		Description = "Immunité chute 1 fois (30s)",
+		PriceRobux = 39,
+	},
+	LuckBoost = {
+		Id = 0,
+		Name = "Luck Boost",
+		Description = "Plateformes stables 60s pour toi",
+		PriceRobux = 15,
+	},
 	SecondChance = {
-		Id = 0, -- Remplacer: Seconde Chance
+		Id = 0,
 		Name = "Seconde Chance",
-		Description = "Respawn au dernier checkpoint au lieu du début",
+		Description = "Respawn au dernier checkpoint",
 		PriceRobux = 79,
 	},
 	RevengeToken = {
-		Id = 0, -- Remplacer: Token Vengeance
+		Id = 0,
 		Name = "Token Vengeance",
-		Description = "Taser + poussée sur votre agresseur",
+		Description = "Taser + push sur ton agresseur",
 		PriceRobux = 59,
 	},
 	ChaosMode = {
-		Id = 0, -- Remplacer: Mode Chaos
+		Id = 0,
 		Name = "Mode Chaos",
-		Description = "Active 3 effets aléatoires sur le serveur",
+		Description = "3 effets aléatoires sur le serveur",
 		PriceRobux = 99,
 	},
 }
 
--- Gamepasses (achats permanents)
+-- Gamepasses — revenus passifs
 ProductCatalog.Gamepasses = {
 	VIPSkipQueue = {
-		Id = 0, -- Remplacer: Coupe-File VIP
+		Id = 0,
 		Name = "Coupe-File VIP",
-		Description = "Attente réduite à 30s dans la file",
+		Description = "File 30s + porte dorée",
 		PriceRobux = 199,
 	},
 	AntiGravityBoots = {
-		Id = 0, -- Remplacer: Bottes Anti-Gravité
+		Id = 0,
 		Name = "Bottes Anti-Gravité",
 		Description = "Saut x1.5 permanent",
 		PriceRobux = 149,
 	},
 	BoxingGlove = {
-		Id = 0, -- Remplacer: Gant de Boxe
+		Id = 0,
 		Name = "Gant de Boxe",
-		Description = "Pousse les autres joueurs à volonté",
+		Description = "Push illimité x2 force",
 		PriceRobux = 299,
 	},
 	DoubleSlideReward = {
-		Id = 0, -- Remplacer: Double Récompense
-		Name = "Double Récompense Toboggan",
+		Id = 0,
+		Name = "Double Récompense",
 		Description = "x2 pièces au toboggan",
 		PriceRobux = 349,
 	},
 	TrollImmunity = {
-		Id = 0, -- Remplacer: Immunité Troll
+		Id = 0,
 		Name = "Immunité Troll",
-		Description = "Résiste aux produits des autres joueurs",
+		Description = "Résiste aux produits ennemis",
 		PriceRobux = 399,
+	},
+	Spotlight = {
+		Id = 0,
+		Name = "Spotlight Légende",
+		Description = "Pseudo néon + Mur des Légendes",
+		PriceRobux = 249,
 	},
 }
 
--- Lookup rapide ProductId -> handler key
 ProductCatalog.ProductIdToKey = {} :: { [number]: string }
+ProductCatalog.GamepassIdToKey = {} :: { [number]: string }
 
 for key, product in ProductCatalog.DevProducts do
 	if product.Id > 0 then
 		ProductCatalog.ProductIdToKey[product.Id] = key
 	end
 end
-
-ProductCatalog.GamepassIdToKey = {} :: { [number]: string }
 
 for key, pass in ProductCatalog.Gamepasses do
 	if pass.Id > 0 then

@@ -13,6 +13,7 @@ local FallCameraController = require(script.Parent.Controllers.FallCameraControl
 local ShopController = require(script.Parent.Controllers.ShopController)
 local StageUIController = require(script.Parent.Controllers.StageUIController)
 local InputController = require(script.Parent.Controllers.InputController)
+local SocialStressController = require(script.Parent.Controllers.SocialStressController)
 local SoundManager = require(script.Parent.Modules.SoundManager)
 
 print("[Splash & Dash] Démarrage client...")
@@ -26,5 +27,6 @@ FallCameraController:Init()
 ShopController:Init()
 StageUIController:Init()
 InputController:Init()
+SocialStressController:Init()
 
 print("[Splash & Dash] Client prêt")

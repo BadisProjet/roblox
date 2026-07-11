@@ -31,6 +31,7 @@ function Util.GetDefaultPlayerData()
 			RevengePurchases = 0,
 			ProductsPurchased = 0,
 		},
+		ConsecutiveFalls = 0,
 		Settings = {
 			MusicEnabled = true,
 		},

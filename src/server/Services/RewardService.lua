@@ -11,6 +11,7 @@ local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
 local StageService = require(script.Parent.StageService)
+local SocialStressService = require(script.Parent.SocialStressService)
 
 local RewardService = {}
 RewardService._slideDebounces = {} :: { [Player]: boolean }
@@ -60,6 +61,7 @@ function RewardService:ConnectCheckpoint(checkpoint: Instance)
 
 		if data.LastCheckpoint ~= checkpointId then
 			StageService:SetCheckpoint(player, checkpointId)
+			SocialStressService:OnPlayerProgress(player)
 		end
 	end)
 end
@@ -94,13 +96,18 @@ function RewardService:AwardSlideReward(player: Player)
 		baseReward = Constants.SLIDE_COIN_REWARD_VIP
 	end
 
+	local slidesCompleted = 0
 	DataService:UpdateData(player, function(data)
 		data.Coins += baseReward
 		data.Stats.SlidesCompleted += 1
+		slidesCompleted = data.Stats.SlidesCompleted
 		data.LastCheckpoint = "Ascension_Start"
 		data.CurrentStage = "Ascension"
 		data.LastCheckpointTime = os.time()
+		data.ConsecutiveFalls = 0
 	end)
+
+	SocialStressService:OnSlideComplete(player, slidesCompleted)
 
 	Remotes.SlideReward:FireClient(player, baseReward)
 	StageService:SyncStageToClient(player)

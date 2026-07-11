@@ -14,6 +14,7 @@ local Util = require(game.ReplicatedStorage.Shared.Util)
 local RagdollService = require(script.Parent.RagdollService)
 local FallService = require(script.Parent.FallService)
 local AntiExploitService = require(script.Parent.AntiExploitService)
+local SocialStressService = require(script.Parent.SocialStressService)
 
 local TrollService = {}
 TrollService._pushCooldowns = {} :: { [Player]: number }
@@ -45,6 +46,59 @@ end
 
 function TrollService:HasImmunity(player: Player): boolean
 	return player:GetAttribute("HasTrollImmunity") == true
+end
+
+function TrollService:HasEgoShield(player: Player): boolean
+	local untilTime = player:GetAttribute("EgoShieldUntil")
+	return type(untilTime) == "number" and os.time() < untilTime
+end
+
+function TrollService:ConsumeEgoShield(player: Player)
+	player:SetAttribute("EgoShieldUntil", nil)
+	SocialStressService:Whisper(player, "Bouclier Égo consumé — tu es safe!", "Success")
+end
+
+function TrollService:ApplyEgoShield(player: Player)
+	player:SetAttribute("EgoShieldUntil", os.time() + Constants.EGO_SHIELD_DURATION)
+	Remotes.TrollAction:FireAllClients("EgoShield", player.UserId, Constants.EGO_SHIELD_DURATION)
+end
+
+function TrollService:ApplyFogOfWar(player: Player)
+	local targetUserId = player:GetAttribute("TaserTargetUserId")
+	if type(targetUserId) ~= "number" then
+		return
+	end
+	local target = Players:GetPlayerByUserId(targetUserId)
+	if not target or not target.Character then
+		return
+	end
+	local root = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	Remotes.ServerEvent:FireAllClients("FogTarget", root.Position, Constants.FOG_DURATION)
+end
+
+function TrollService:TeleportToTarget(player: Player): boolean
+	local targetUserId = player:GetAttribute("TaserTargetUserId")
+	if type(targetUserId) ~= "number" then
+		return false
+	end
+	local target = Players:GetPlayerByUserId(targetUserId)
+	if not target or not target.Character then
+		return false
+	end
+	if not AntiExploitService:ValidatePlayerDistance(player, target, 200) then
+		return false
+	end
+	local targetRoot = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local playerChar = player.Character
+	local playerRoot = playerChar and playerChar:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not targetRoot or not playerRoot then
+		return false
+	end
+	playerRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 5)
+	return true
 end
 
 function TrollService:PlaceOil(player: Player)

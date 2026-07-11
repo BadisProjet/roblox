@@ -22,6 +22,9 @@ export type RemoteNames = {
 	PlayerDataUpdate: RemoteEvent,
 	RequestPush: RemoteEvent,
 	SetTaserTarget: RemoteEvent,
+	SocialUpdate: RemoteEvent,
+	WhisperMessage: RemoteEvent,
+	RagePackOffer: RemoteEvent,
 	GetLeaderboard: RemoteFunction,
 }
 
@@ -41,6 +44,9 @@ local REMOTE_EVENT_NAMES = {
 	"PlayerDataUpdate",
 	"RequestPush",
 	"SetTaserTarget",
+	"SocialUpdate",
+	"WhisperMessage",
+	"RagePackOffer",
 }
 
 local REMOTE_FUNCTION_NAMES = {

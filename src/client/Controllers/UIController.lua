@@ -86,6 +86,18 @@ function UIController:BuildHUD(parent: ScreenGui)
 	fallsLabel.Parent = hud
 	self.HUD.FallsLabel = fallsLabel
 
+	local serverFalls = Instance.new("TextLabel")
+	serverFalls.Name = "ServerFallsLabel"
+	serverFalls.Size = UDim2.new(0, 220, 0, 24)
+	serverFalls.Position = UDim2.new(0.5, -110, 0, 12)
+	serverFalls.BackgroundTransparency = 1
+	serverFalls.Text = "Serveur: 0 chutes"
+	serverFalls.TextColor3 = Color3.fromRGB(200, 150, 255)
+	serverFalls.Font = Enum.Font.GothamBold
+	serverFalls.TextSize = 14
+	serverFalls.Parent = hud
+	self.HUD.ServerFallsLabel = serverFalls
+
 	local shopBtn = Instance.new("TextButton")
 	shopBtn.Name = "ShopButton"
 	shopBtn.Size = UDim2.new(0, 100, 0, 36)

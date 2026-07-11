@@ -6,12 +6,40 @@
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 
+local Constants = require(game.ReplicatedStorage.Shared.Constants)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 
 local EventService = {}
+EventService._platformSpeedMult = 1
 
 function EventService:Init()
 	-- Rien à init
+end
+
+function EventService:ApplyLuckBoost(player: Player)
+	player:SetAttribute("LuckBoostUntil", os.time() + Constants.LUCK_BOOST_DURATION)
+	self._platformSpeedMult = 0.3
+	Remotes.ServerEvent:FireAllClients("LuckBoost", player.DisplayName, Constants.LUCK_BOOST_DURATION)
+	task.delay(Constants.LUCK_BOOST_DURATION, function()
+		self._platformSpeedMult = 1
+	end)
+end
+
+function EventService:StartWobblePlatforms()
+	local CollectionService = game:GetService("CollectionService")
+	for _, platform in CollectionService:GetTagged(Constants.TAG_WOBBLE_PLATFORM) do
+		if platform:IsA("BasePart") then
+			local baseCF = platform.CFrame
+			task.spawn(function()
+				local t = 0
+				while platform.Parent do
+					t += task.wait()
+					local wobble = math.sin(t * 4) * Constants.WOBBLE_AMPLITUDE
+					platform.CFrame = baseCF * CFrame.Angles(wobble, 0, wobble * 0.5)
+				end
+			end)
+		end
+	end
 end
 
 function EventService:StartMeteorShower(initiator: Player)
@@ -104,6 +132,9 @@ function EventService:StartMovingPlatforms()
 				local t = 0
 				while platform.Parent do
 					t += task.wait()
+					local speed = (platform:GetAttribute("MoveSpeed") or 2) * self._platformSpeedMult
+					local amplitude = platform:GetAttribute("MoveAmplitude") or 15
+					local axis = platform:GetAttribute("MoveAxis") or "X"
 					local offset = math.sin(t * speed) * amplitude
 					local delta = if axis == "X"
 						then Vector3.new(offset, 0, 0)

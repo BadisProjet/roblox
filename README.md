@@ -1,105 +1,106 @@
 # Splash & Dash
 
-Jeu Roblox **Social Stress Obby / Troll** — monétisation par Developer Products, génération de map au runtime, ragdoll, skip pop-up et systèmes troll complets.
+Jeu Roblox **Social Stress Obby / Troll** — monétisation Dev Products, map auto-générée, ragdoll, skip pop-up, stress social.
 
-## Prérequis
-
-- [Roblox Studio](https://create.roblox.com/)
-- [Rojo 7](https://rojo.space/) (via Aftman recommandé)
-- Compte Creator Roblox avec accès aux Dev Products / Gamepasses
-
-## Installation rapide
+## Démarrage rapide (5 min)
 
 ```bash
-# 1. Installer les outils (Aftman)
-aftman install
+# Option A — script automatique
+chmod +x scripts/build.sh && ./scripts/build.sh
+# → Ouvre SplashAndDash.rbxlx dans Studio
 
-# 2. (Optionnel) Dépendances Wally
-wally install
-
-# 3. Lancer Rojo
-rojo serve
+# Option B — live sync
+aftman install   # ou installe Rojo manuellement
+rojo serve       # Studio → plugin Rojo → Connect → Play
 ```
 
-Dans Roblox Studio : plugin **Rojo** → **Connect** (port 34872 par défaut).
+**Studio :** Game Settings → Security → **Enable Studio Access to API Services**
 
-## Test en Studio
+Les achats avec `Id = 0` sont **gratuits en Studio** pour tester tout le jeu sans Robux.
 
-1. Ouvrir une place vide (Baseplate suffit — la map est générée automatiquement)
-2. Connecter Rojo
-3. **Play** (F5)
-4. Activer **Game Settings → Security → Enable Studio Access to API Services** pour DataStore
-5. Les Dev Products avec `Id = 0` sont **gratuits en Studio** (skip, taser, etc.)
+---
 
-## Configuration monétisation (production)
+## Checklist publication (à faire sur Roblox)
 
-Éditer `src/shared/ProductCatalog.lua` et remplacer tous les `Id = 0` par les vrais IDs depuis le [Creator Dashboard](https://create.roblox.com/dashboard/creations) :
+### 1. Créer les Dev Products
 
-| Produit | Clé | Prix suggéré |
-|---------|-----|--------------|
-| Billet Hélicoptère | `HelicopterSkip` | 49 R$ |
-| Seau d'Huile | `OilBucket` | 15 R$ |
-| Taser Ciblé | `Taser` | 25 R$ |
-| Pluie de Météorites | `MeteorShower` | 35 R$ |
-| Seconde Chance | `SecondChance` | 79 R$ |
-| Token Vengeance | `RevengeToken` | 59 R$ |
-| Mode Chaos | `ChaosMode` | 99 R$ |
-| Coupe-File VIP | `VIPSkipQueue` | 199 R$ |
-| Bottes Anti-Gravité | `AntiGravityBoots` | 149 R$ |
-| Gant de Boxe | `BoxingGlove` | 299 R$ |
-| Double Récompense | `DoubleSlideReward` | 349 R$ |
-| Immunité Troll | `TrollImmunity` | 399 R$ |
+Creator Dashboard → ton jeu → **Monetization** → **Developer Products** → Create:
+
+| Nom exact | Prix R$ | Clé dans `ProductCatalog.lua` |
+|-----------|---------|--------------------------------|
+| Billet Hélicoptère | 49 | `HelicopterSkip` |
+| Seau d'Huile | 15 | `OilBucket` |
+| Taser Ciblé | 25 | `Taser` |
+| Pluie de Météorites | 35 | `MeteorShower` |
+| Brouillard de Guerre | 19 | `FogOfWar` |
+| Téléporteur Ami | 29 | `TeleportToFriend` |
+| Bouclier Égo | 39 | `EgoShield` |
+| Luck Boost | 15 | `LuckBoost` |
+| Seconde Chance | 79 | `SecondChance` |
+| Token Vengeance | 59 | `RevengeToken` |
+| Mode Chaos | 99 | `ChaosMode` |
+
+Copie chaque **Product ID** (nombre) dans `src/shared/ProductCatalog.lua`.
+
+### 2. Créer les Gamepasses
+
+**Monetization** → **Passes** → Create:
+
+| Nom | Prix R$ | Clé |
+|-----|---------|-----|
+| Coupe-File VIP | 199 | `VIPSkipQueue` |
+| Bottes Anti-Gravité | 149 | `AntiGravityBoots` |
+| Gant de Boxe | 299 | `BoxingGlove` |
+| Double Récompense | 349 | `DoubleSlideReward` |
+| Immunité Troll | 399 | `TrollImmunity` |
+| Spotlight Légende | 249 | `Spotlight` |
+
+### 3. Publier
+
+```bash
+./scripts/build.sh
+# Studio → File → Open SplashAndDash.rbxlx
+# File → Publish to Roblox
+```
+
+### 4. Activer les achats
+
+Game Settings → **Monetization** → vérifier que les passes/products sont liés à la place publiée.
+
+---
 
 ## Contrôles
 
 | Touche | Action |
 |--------|--------|
-| **E** | Pousser un joueur (cooldown 5 min gratuit, illimité avec Gant de Boxe) |
-| **T** | Cibler un joueur pour le Taser (puis acheter dans le Shop) |
-| **SHOP** (HUD) | Ouvrir la boutique |
+| **E** | Pousser (cooldown 5 min / illimité avec Gant) |
+| **T** | Cibler joueur (taser, TP, brouillard) |
+| **SHOP** | Boutique complète |
+
+## Boucle de gameplay
+
+1. **Ascension** — glissant, plateformes tremblantes, faux checkpoint
+2. **File d'attente** — 3 min (15s en Studio), barrière physique
+3. **Labyrinthe aérien** — plateformes mobiles + ventilateur
+4. **Sommet** — zone victoire
+5. **Toboggan néon** — +250 pièces, retour au spawn
+
+## Systèmes monétisation
+
+- **Skip pop-up** à la chute (prix dynamique +20% si refus)
+- **Pack Rage** après 5 chutes consécutives (-20%)
+- **Mur de la Honte** + chuchotements sociaux
+- **ProcessReceipt** central dans `MonetizationService.lua`
 
 ## Architecture
 
 ```
-src/
-├── shared/          → ReplicatedStorage.Shared
-│   ├── Constants.lua
-│   ├── ProductCatalog.lua
-│   ├── StageConfig.lua
-│   ├── Remotes.lua
-│   └── Util.lua
-├── server/          → ServerScriptService
-│   ├── Main.server.lua
-│   ├── Modules/MapBuilder.lua
-│   └── Services/    (Data, Stage, Fall, Ragdoll, Monetization, Troll, VIP, Event, Reward, AntiExploit)
-└── client/          → StarterPlayerScripts
-    ├── ClientMain.client.lua
-    ├── Controllers/ (UI, SkipPopup, Camera, Shop, Stage, Input)
-    └── Modules/     (CameraEffects, SoundManager)
+src/shared/     Constants, ProductCatalog, StageConfig, Remotes
+src/server/     Main, MapBuilder, 11 Services
+src/client/     7 Controllers, 2 Modules
+scripts/        build.sh → SplashAndDash.rbxlx
 ```
 
-## Boucle de gameplay
+## Thumbnail / TikTok
 
-1. **Ascension** — chemin glissant, chutes fréquentes → pop-up skip
-2. **File d'attente** — 3 min (30s VIP), barrière physique
-3. **Labyrinthe aérien** — plateformes mobiles
-4. **Sommet** — zone récompense
-5. **Toboggan** — +250 pièces (×2 avec gamepass), retour au début
-
-## Systèmes clés
-
-- **Skip Pop-up** : déclenché après chute si sévérité ≥ 0.35 et temps ≥ 30s sur l'étape
-- **ProcessReceipt** : handler central dans `MonetizationService.lua`
-- **Ragdoll** : activé à chaque chute + impulsion aléatoire (clips TikTok)
-- **DataStore** : persistance coins, chutes, checkpoints
-
-## Publication
-
-1. Configurer tous les Product IDs
-2. `rojo build -o SplashAndDash.rbxlx`
-3. Ouvrir le fichier dans Studio, publier sur Roblox
-4. Activer les achats dans Game Settings
-
-## Licence
-
-Projet privé — usage commercial Roblox autorisé par le propriétaire.
+Filme : chute ragdoll → pop-up skip → push en chaîne → file d'attente → toboggan néon.

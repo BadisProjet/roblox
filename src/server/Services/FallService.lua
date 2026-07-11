@@ -14,6 +14,7 @@ local Util = require(game.ReplicatedStorage.Shared.Util)
 local DataService = require(script.Parent.DataService)
 local RagdollService = require(script.Parent.RagdollService)
 local StageService = require(script.Parent.StageService)
+local SocialStressService = require(script.Parent.SocialStressService)
 
 local FallService = {}
 FallService._fallDebounces = {} :: { [Player]: boolean }
@@ -90,6 +91,13 @@ function FallService:OnPlayerFell(player: Player, _killZone: Instance)
 		return
 	end
 
+	local egoUntil = player:GetAttribute("EgoShieldUntil")
+	if type(egoUntil) == "number" and os.time() < egoUntil then
+		player:SetAttribute("EgoShieldUntil", nil)
+		SocialStressService:Whisper(player, "Bouclier Égo consumé — chute annulée!", "Success")
+		return
+	end
+
 	self._fallDebounces[player] = true
 
 	local data = DataService:GetData(player)
@@ -104,6 +112,8 @@ function FallService:OnPlayerFell(player: Player, _killZone: Instance)
 	DataService:UpdateData(player, function(d)
 		d.TotalFalls += 1
 	end)
+
+	SocialStressService:OnPlayerFell(player)
 
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local fallHeight = root and root.Position.Y or 0
