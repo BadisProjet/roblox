@@ -1,0 +1,6 @@
+Packages/
+.tools/
+*.rbxl
+*.rbxlx
+*.lock
+sourcemap.json
